@@ -15,11 +15,20 @@
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <link rel="manifest" href="manifest.json">
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lokal gebündelt → 100% Offline ab dem ersten Start, kein CDN nötig -->
+    <script>/* Tailwind Play-CDN-Produktionswarnung unterdrücken (hier lokal gehostet & gecacht) */
+      (function () { var w = console.warn; console.warn = function (m) { if (typeof m === 'string' && m.indexOf('cdn.tailwindcss.com') !== -1) return; return w.apply(console, arguments); }; })();</script>
+    <script src="vendor/tailwind.js"></script>
+    <link href="vendor/fontawesome/css/all.min.css" rel="stylesheet">
+    <style>
+      @font-face {
+        font-family: 'Inter';
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: swap;
+        src: url('vendor/fonts/inter-variable.woff2') format('woff2');
+      }
+    </style>
 
     <style>
         body {

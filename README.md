@@ -17,6 +17,7 @@ mit neongrünen Akzenten. Alle Daten bleiben lokal auf dem Gerät (`localStorage
 | `icon-192.png`, `icon-512.png` | Android-/Manifest-Icons (auch maskable) |
 | `apple-touch-icon.png` | **iPhone-Homescreen-Icon** (iOS akzeptiert kein SVG!) |
 | `.nojekyll` | sagt GitHub Pages: Dateien 1:1 ausliefern, kein Jekyll |
+| `vendor/` | **Lokal gebündelte Libs** (Tailwind, FontAwesome, Inter) → 100 % offline, kein CDN nötig |
 
 ## Aufs Handy bringen (GitHub Pages)
 
@@ -25,8 +26,9 @@ mit neongrünen Akzenten. Alle Daten bleiben lokal auf dem Gerät (`localStorage
 3. Die URL `https://<user>.github.io/kb-coach-pro/` am Handy öffnen →
    Browser-Menü → **„Zum Startbildschirm hinzufügen"**.
 4. Fertig: startet randlos im Standalone-Modus, mit neongrünem Kettlebell-Icon,
-   und läuft nach dem ersten Laden auch **offline** (nur die Technik-Hinweise des
-   KI-Coachs brauchen Internet).
+   und läuft nach dem ersten Laden **komplett offline** — Tailwind, FontAwesome
+   und die Inter-Schrift sind lokal in `vendor/` gebündelt (kein CDN). Nur die
+   Technik-Hinweise des KI-Coachs brauchen Internet.
 
 > Wichtig: alle Pfade sind **relativ** (`manifest.json`, `sw.js`, `icon-*.png`),
 > damit es im Unterordner `…/kb-coach-pro/` funktioniert. Keine führenden `/`.

@@ -3,13 +3,18 @@
    - HTML/Navigation: NETWORK-FIRST  → neue Deploys greifen sofort, offline
      fällt es auf die zwischengespeicherte index.html zurück.
    - Gemini-API: NIE cachen          → KI-Antworten immer live.
-   - Alles andere (App-Shell, CDN-Libs, Fonts): STALE-WHILE-REVALIDATE →
+   - Alles andere (App-Shell, lokale Libs, Fonts): STALE-WHILE-REVALIDATE →
      blitzschnell + nach dem ersten Laden offline verfügbar.
    Bei Code-Änderungen die Cache-Version unten hochzählen (z. B. -v2). */
-const CACHE = 'kb-coach-pro-v1';
+const CACHE = 'kb-coach-pro-v2';
 const SHELL = [
   './', 'index.html', 'manifest.json',
   'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
+  // Lokal gebündelte Libs (kein CDN) → 100% Offline ab dem ersten Start:
+  'vendor/tailwind.js',
+  'vendor/fontawesome/css/all.min.css',
+  'vendor/fontawesome/webfonts/fa-solid-900.woff2',
+  'vendor/fonts/inter-variable.woff2',
 ];
 
 self.addEventListener('install', (e) => {
