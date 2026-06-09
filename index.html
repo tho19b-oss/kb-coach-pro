@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KB-Coach 12kg - Elite Edition</title>
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="KB-Coach Pro">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#09090b">
+
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #09090b;
+            color: #f4f4f5;
+            -webkit-tap-highlight-color: transparent;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #18181b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3f3f46;
+            border-radius: 3px;
+        }
+        .pulse-glow-lime {
+            animation: pulse-lime 2s infinite ease-in-out;
+        }
+        @keyframes pulse-lime {
+            0%, 100% { box-shadow: 0 0 5px rgba(132, 204, 22, 0.2); }
+            50% { box-shadow: 0 0 20px rgba(132, 204, 22, 0.4); }
+        }
+        canvas#confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body class="h-[100dvh] flex flex-col justify-between overflow-hidden select-none">
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <header class="bg-zinc-900 border-b border-zinc-800 px-6 py-4 flex items-center justify-between z-10 shrink-0">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-lime-500 rounded-xl flex items-center justify-center text-zinc-950 font-black shadow-lg shadow-lime-500/20">
+                <svg viewBox="0 0 24 24" class="w-6 h-6 text-zinc-950" fill="currentColor">
+                    <path d="M12,2A5,5,0,0,0,7,7V8.26C5.24,9.58,4,11.65,4,14a8,8,0,0,0,16,0c0-2.35-1.24-4.42-3-5.74V7A5,5,0,0,0,12,2ZM15,8H9V7a3,3,0,0,1,6,0Z" />
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-lg font-extrabold tracking-tight text-white">KB-Coach Pro</h1>
+                <p class="text-xs text-lime-400 font-semibold">15-Minuten System nach Video</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-2">
+            <button onclick="forceAppUpdate()" class="w-9 h-9 bg-zinc-800 border border-zinc-700 hover:border-lime-500 rounded-lg flex items-center justify-center text-zinc-400 transition-all active:scale-90" title="App neu laden (Update erzwingen)">
+                <i class="fa-solid fa-rotate-right"></i>
+            </button>
+            <button onclick="toggleVoiceCoach()" id="btn-voice-toggle" class="w-9 h-9 bg-zinc-800 border border-zinc-700 hover:border-lime-500 rounded-lg flex items-center justify-center text-zinc-400 transition-all active:scale-90" title="Sprach-Coach an/aus">
+                <i class="fa-solid fa-volume-high" id="icon-voice"></i>
+            </button>
+            <div class="flex items-center space-x-2 bg-zinc-800 px-3 py-1.5 rounded-full border border-zinc-700">
+                <span class="w-2.5 h-2.5 bg-lime-500 rounded-full animate-pulse"></span>
+                <span class="text-xs font-semibold text-zinc-200" id="current-week-badge">Woche 1</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 overflow-y-auto px-4 py-6 space-y-6 pb-24" id="main-content">
+
+        <section id="tab-dashboard" class="space-y-6">
+
+            <div class="space-y-2">
+                <h3 class="text-xs font-black tracking-wider uppercase text-zinc-500 px-1">Heute auf dem Plan</h3>
+
+                <div id="hero-workout-card" class="bg-gradient-to-br from-zinc-900 to-zinc-950 border border-lime-500/40 rounded-3xl p-6 shadow-xl relative overflow-hidden pulse-glow-lime">
+                    <div class="absolute -right-12 -top-12 w-32 h-32 bg-lime-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+                    <div class="flex justify-between items-start mb-4 relative z-10">
+                        <div>
+                            <span class="text-[10px] text-lime-400 font-bold uppercase tracking-widest bg-lime-950/50 border border-lime-500/20 px-2.5 py-1 rounded-full" id="hero-session-title">
+                                WORKOUT 1 VON 3
+                            </span>
+                            <h2 class="text-2xl font-black text-white mt-2.5 flex items-baseline space-x-2">
+                                <span id="hero-workout-letter" class="text-lime-400 text-3xl">A</span>
+                                <span id="hero-workout-name" class="text-lg">Kraft & Aufbau</span>
+                            </h2>
+                        </div>
+                        <div class="w-12 h-12 bg-zinc-800/80 rounded-2xl border border-zinc-700 flex items-center justify-center text-lime-400 text-xl font-bold" id="hero-workout-badge">
+                            A
+                        </div>
+                    </div>
+
+                    <div class="bg-zinc-950/80 border border-zinc-800/60 rounded-2xl p-4 mb-5 space-y-2.5 relative z-10">
+                        <span class="text-[10px] text-zinc-500 font-extrabold uppercase tracking-wider block">Übungsübersicht (12 kg):</span>
+                        <div class="space-y-2" id="hero-exercise-list">
+                            </div>
+                    </div>
+
+                    <button onclick="startTodayWorkout()" class="w-full bg-lime-400 hover:bg-lime-300 text-zinc-950 font-black py-4 rounded-2xl shadow-lg shadow-lime-500/25 transition-all flex items-center justify-center space-x-3 text-base active:scale-95 relative z-10">
+                        <i class="fa-solid fa-play text-sm"></i>
+                        <span>TRAINING JETZT STARTEN</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-br from-zinc-900 to-zinc-950 border border-zinc-800 rounded-3xl p-5 shadow-xl space-y-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h4 class="text-sm font-black text-white">Dein Wochen-Fortschritt</h4>
+                        <p class="text-[10px] text-zinc-400 mt-0.5">Schließe alle 3 Workouts ab, um die nächste Woche freizuschalten.</p>
+                    </div>
+                    <div class="flex space-x-1 bg-zinc-950 p-1 rounded-lg border border-zinc-800 shrink-0">
+                        <button onclick="changeWeekManual(1)" id="btn-week-tab-1" class="px-2.5 py-1 rounded text-[10px] font-black transition-all">W 1</button>
+                        <button onclick="changeWeekManual(2)" id="btn-week-tab-2" class="px-2.5 py-1 rounded text-[10px] font-black transition-all">W 2</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 pt-2 relative">
+                    <div class="absolute top-[34px] left-[15%] right-[15%] h-0.5 bg-zinc-800 z-0"></div>
+
+                    <button onclick="jumpToSession(1)" id="step-node-1" class="flex flex-col items-center text-center space-y-2 z-10 group focus:outline-none">
+                        <div class="w-10 h-10 rounded-full border-2 flex items-center justify-center text-sm font-black transition-all" id="step-icon-1">1</div>
+                        <span class="text-[10px] font-bold text-zinc-400 group-hover:text-white" id="step-label-1">Workout 1</span>
+                    </button>
+                    <button onclick="jumpToSession(2)" id="step-node-2" class="flex flex-col items-center text-center space-y-2 z-10 group focus:outline-none">
+                        <div class="w-10 h-10 rounded-full border-2 flex items-center justify-center text-sm font-black transition-all" id="step-icon-2">2</div>
+                        <span class="text-[10px] font-bold text-zinc-400 group-hover:text-white" id="step-label-2">Workout 2</span>
+                    </button>
+                    <button onclick="jumpToSession(3)" id="step-node-3" class="flex flex-col items-center text-center space-y-2 z-10 group focus:outline-none">
+                        <div class="w-10 h-10 rounded-full border-2 flex items-center justify-center text-sm font-black transition-all" id="step-icon-3">3</div>
+                        <span class="text-[10px] font-bold text-zinc-400 group-hover:text-white" id="step-label-3">Workout 3</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <div class="flex items-center justify-between px-1">
+                    <h3 class="text-xs font-black tracking-wider uppercase text-zinc-500">Anderes Workout wählen?</h3>
+                    <span class="text-[9px] text-zinc-500 font-bold">Freies Training ohne Planfortschritt</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="openPreviewModal('A')" class="bg-zinc-900 border border-zinc-800 hover:border-lime-500/50 p-4 rounded-2xl text-left transition-all active:scale-95 group relative overflow-hidden">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-[10px] text-lime-400 font-extrabold uppercase">Kraft</span>
+                            <div class="w-6 h-6 bg-zinc-800 rounded-lg flex items-center justify-center text-[10px] font-black text-white">A</div>
+                        </div>
+                        <h4 class="font-black text-white text-sm">Workout A</h4>
+                        <p class="text-[10px] text-zinc-400 mt-0.5">Goblet Squats, Press, Rudern</p>
+                    </button>
+
+                    <button onclick="openPreviewModal('B')" class="bg-zinc-900 border border-zinc-800 hover:border-lime-500/50 p-4 rounded-2xl text-left transition-all active:scale-95 group relative overflow-hidden">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-[10px] text-teal-400 font-extrabold uppercase">Power</span>
+                            <div class="w-6 h-6 bg-zinc-800 rounded-lg flex items-center justify-center text-[10px] font-black text-white">B</div>
+                        </div>
+                        <h4 class="font-black text-white text-sm">Workout B</h4>
+                        <p class="text-[10px] text-zinc-400 mt-0.5">Kettlebell Swings & Thruster</p>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <div id="workout-overlay" class="hidden fixed inset-0 bg-zinc-950 z-40 overflow-y-auto pb-12 flex flex-col justify-between">
+
+            <div class="w-full pt-3 pb-2 flex justify-center sticky top-0 bg-zinc-950 z-50 touch-none">
+                <div class="w-12 h-1.5 bg-zinc-700 rounded-full opacity-60"></div>
+            </div>
+
+            <div id="workout-a-screen" class="hidden p-6 pt-2 space-y-6 w-full max-w-md mx-auto flex-1">
+                <div class="flex items-center justify-between bg-zinc-900 p-4 rounded-xl border border-zinc-800">
+                    <div>
+                        <span class="text-xs font-semibold text-lime-400">KRAFT-ZIRKEL (3 RUNDEN)</span>
+                        <h3 class="text-lg font-bold text-white">Workout A</h3>
+                    </div>
+                    <button onclick="abortWorkout()" class="text-xs font-semibold text-red-400 hover:text-red-300 bg-red-950/30 px-3 py-1.5 rounded-lg border border-red-900/50 transition-all active:scale-95">
+                        Abbrechen
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between bg-zinc-900/60 border border-zinc-800/80 p-3 rounded-xl">
+                    <span class="text-xs text-zinc-400 font-semibold"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Pausenzeit:</span>
+                    <div class="flex space-x-1.5">
+                        <button onclick="setCustomRest(60)" id="btn-rest-60" class="px-2.5 py-1 text-xs rounded font-bold border border-zinc-800 text-zinc-400 bg-zinc-900 transition-all">60s</button>
+                        <button onclick="setCustomRest(90)" id="btn-rest-90" class="px-2.5 py-1 text-xs rounded font-bold border border-lime-500/30 text-lime-400 bg-zinc-900 transition-all">90s</button>
+                        <button onclick="setCustomRest(120)" id="btn-rest-120" class="px-2.5 py-1 text-xs rounded font-bold border border-zinc-800 text-zinc-400 bg-zinc-900 transition-all">120s</button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between px-1">
+                    <span class="text-sm font-bold text-zinc-300" id="workout-a-round-title">Runde 1 von 3</span>
+                    <div class="flex space-x-1.5" id="round-indicator-dots">
+                        <span class="w-6 h-1.5 rounded-full bg-lime-400"></span>
+                        <span class="w-6 h-1.5 rounded-full bg-zinc-800"></span>
+                        <span class="w-6 h-1.5 rounded-full bg-zinc-800"></span>
+                    </div>
+                </div>
+
+                <div id="rest-timer-overlay" class="hidden bg-zinc-900 border border-lime-500/30 rounded-2xl p-6 text-center space-y-4 shadow-2xl relative overflow-hidden">
+                    <div class="absolute -left-4 -top-4 text-zinc-950/40 text-7xl font-black select-none pointer-events-none">PAUSE</div>
+                    <div class="relative z-10">
+                        <div class="text-xs text-lime-400 font-extrabold uppercase tracking-widest mb-1">Verdiente Pause</div>
+                        <div class="text-6xl font-black text-white" id="rest-countdown">90s</div>
+                        <p class="text-xs text-zinc-400 max-w-xs mx-auto mt-2">Trink einen Schluck Wasser und atme tief durch.</p>
+                        <button onclick="skipRest()" class="mt-4 text-xs font-bold text-zinc-300 hover:text-white bg-zinc-950 px-5 py-2.5 rounded-xl border border-zinc-800 transition-all active:scale-95">
+                            Pause überspringen
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-3 transition-opacity duration-300" id="workout-a-exercises">
+                    </div>
+
+                <button id="workout-a-action-btn" onclick="nextRoundOrFinish()" class="w-full bg-lime-400 hover:bg-lime-300 text-zinc-950 font-black py-4 rounded-2xl shadow-lg shadow-lime-500/20 transition-all flex items-center justify-center space-x-2 text-base active:scale-95">
+                    <span>Runde abschließen</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+
+            <div id="workout-b-screen" class="hidden p-6 pt-2 space-y-6 w-full max-w-md mx-auto flex-1">
+                <div class="bg-zinc-900 p-4 rounded-xl border border-zinc-800 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-semibold text-lime-400">POWER & CARDIO (14 MIN)</span>
+                            <h3 class="text-lg font-bold text-white">Workout B</h3>
+                        </div>
+                        <button onclick="abortWorkout()" class="text-xs font-semibold text-red-400 hover:text-red-300 bg-red-950/30 px-3 py-1.5 rounded-lg border border-red-900/50 transition-all active:scale-95">
+                            Abbrechen
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 bg-zinc-950 p-1 rounded-lg border border-zinc-800">
+                        <button onclick="setWorkoutBMode('emom')" id="btn-mode-emom" class="py-1.5 text-xs font-extrabold rounded-md bg-lime-400 text-zinc-950 transition-all">
+                            EMOM (Wdh-Ziel)
+                        </button>
+                        <button onclick="setWorkoutBMode('interval')" id="btn-mode-interval" class="py-1.5 text-xs font-semibold rounded-md text-zinc-400 transition-all">
+                            Intervall (Zeit-Ziel)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex flex-col items-center justify-center py-6 bg-zinc-900/40 rounded-2xl border border-zinc-800/60 relative">
+                    <div class="relative w-48 h-48 flex items-center justify-center">
+                        <svg class="w-full h-full transform -rotate-90">
+                            <circle cx="96" cy="96" r="80" class="stroke-zinc-800" stroke-width="8" fill="transparent" />
+                            <circle id="emom-progress-ring" cx="96" cy="96" r="80" class="stroke-lime-400 transition-all duration-1000 ease-linear" stroke-width="8" fill="transparent" stroke-dasharray="502" stroke-dashoffset="0" />
+                        </svg>
+                        <div class="absolute flex flex-col items-center justify-center text-center">
+                            <span class="text-xs font-bold uppercase tracking-widest text-zinc-500" id="emom-minute-display">Minute 1/14</span>
+                            <span class="text-5xl font-black text-white tracking-tighter" id="emom-timer-display">60</span>
+                            <span class="text-[10px] font-bold text-lime-400 mt-1 uppercase" id="emom-phase-display">Aktion</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-4 mt-6">
+                        <button id="emom-prev-btn" onclick="prevEmomMinute()" class="w-10 h-10 bg-zinc-800 rounded-full flex items-center justify-center text-zinc-400 border border-zinc-700 active:scale-95 transition-all">
+                            <i class="fa-solid fa-step-backward"></i>
+                        </button>
+                        <button id="emom-play-btn" onclick="toggleEmom()" class="w-14 h-14 bg-lime-400 text-zinc-950 rounded-full flex items-center justify-center text-xl font-bold shadow-lg shadow-lime-500/20 active:scale-95 transition-all">
+                            <i class="fa-solid fa-play" id="emom-play-icon"></i>
+                        </button>
+                        <button id="emom-next-btn" onclick="nextEmomMinute()" class="w-10 h-10 bg-zinc-800 rounded-full flex items-center justify-center text-zinc-400 border border-zinc-700 active:scale-95 transition-all">
+                            <i class="fa-solid fa-step-forward"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-zinc-900 border border-zinc-800 p-5 rounded-2xl space-y-3 relative overflow-hidden">
+                    <div class="absolute right-4 top-4 text-zinc-850 text-3xl">
+                        <i id="emom-exercise-icon" class="fa-solid fa-rotate"></i>
+                    </div>
+                    <span class="text-xs font-bold text-lime-400 uppercase tracking-widest" id="emom-exercise-type">Aktuelle Übung</span>
+                    <h4 class="text-xl font-black text-white" id="emom-exercise-name">Kettlebell Swings</h4>
+                    <p class="text-sm text-zinc-400 leading-relaxed" id="emom-exercise-desc">Mache 15-20 Wiederholungen mit beiden Händen. Nutze die verbleibende Zeit der Minute für deine Pause!</p>
+                    <div class="pt-3 border-t border-zinc-800 flex justify-between items-center text-xs text-zinc-500">
+                        <span>Gewicht: <strong class="text-zinc-300">12 kg</strong></span>
+                        <span id="emom-next-preview">Als Nächstes: Thruster (5-6 Wdh)</span>
+                    </div>
+                </div>
+
+                <button onclick="finishWorkoutBEarly()" class="w-full bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 font-bold py-3.5 rounded-xl text-sm transition-all active:scale-95">
+                    Workout beenden & loggen
+                </button>
+            </div>
+        </div>
+
+        <section id="tab-history" class="hidden space-y-6">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-black text-white">Dein Verlauf</h2>
+                <button onclick="clearHistory()" class="text-xs text-red-400 hover:text-red-300 font-semibold bg-red-950/20 border border-red-900/30 px-2.5 py-1 rounded">Verlauf leeren</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-zinc-900 p-4 rounded-xl border border-zinc-800 text-center">
+                    <span class="text-[10px] text-zinc-500 font-bold uppercase tracking-wider block">Absolviert</span>
+                    <span class="text-3xl font-black text-lime-400 mt-1 block" id="stat-completed-workouts">0</span>
+                    <span class="text-[10px] text-zinc-400">Einheiten</span>
+                </div>
+                <div class="bg-zinc-900 p-4 rounded-xl border border-zinc-800 text-center">
+                    <span class="text-[10px] text-zinc-500 font-bold uppercase tracking-wider block">Aktivität</span>
+                    <span class="text-3xl font-black text-lime-400 mt-1 block" id="stat-total-minutes">0</span>
+                    <span class="text-[10px] text-zinc-400">Minuten gesamt</span>
+                </div>
+            </div>
+
+            <div class="bg-zinc-900/60 border border-zinc-800 p-4 rounded-xl space-y-3">
+                <span class="text-xs text-zinc-400 font-bold block">Zeitliche Entwicklung (Letzte Workouts)</span>
+                <div class="flex items-end justify-around h-32 pt-4 px-2" id="chart-bars-container">
+                    </div>
+            </div>
+
+            <div class="space-y-3" id="history-list-container">
+                </div>
+        </section>
+
+        <section id="tab-ai-coach" class="hidden space-y-6 pb-6">
+            <div class="bg-gradient-to-r from-lime-950/40 to-zinc-900 border border-lime-500/30 rounded-3xl p-5 relative overflow-hidden shadow-xl">
+                <div class="absolute -right-10 -bottom-10 opacity-10 text-9xl text-lime-400 pointer-events-none">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </div>
+                <div class="relative z-10 flex items-center space-x-3">
+                    <div class="w-12 h-12 bg-lime-500 rounded-2xl flex items-center justify-center text-zinc-950 font-black text-lg shadow-lg">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-black text-white flex items-center space-x-1.5">
+                            <span>KB-Coach Pro AI</span>
+                            <span class="text-xs bg-lime-400 text-zinc-950 font-extrabold px-1.5 py-0.5 rounded-md uppercase tracking-wider">Online</span>
+                        </h2>
+                        <p class="text-xs text-zinc-400">Dein smarter 12kg Kettlebell-Coach</p>
+                    </div>
+                </div>
+
+                <p class="text-xs text-zinc-300 mt-4 leading-relaxed">
+                    Hier kannst du direkt mit dem Coach fachsimpeln oder deinen Trainingserfolg durch künstliche Intelligenz auswerten lassen.
+                </p>
+
+                <div class="mt-4 pt-4 border-t border-zinc-800/80 flex flex-col space-y-3">
+                    <button onclick="analyzeTrainingWithAI()" id="btn-ai-analyze" class="w-full bg-zinc-950 hover:bg-zinc-800 border border-lime-500/50 hover:border-lime-500 text-lime-400 font-extrabold py-3 rounded-2xl text-xs transition-all active:scale-95 flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <span>✨ Trainingsverlauf analysieren</span>
+                    </button>
+                    <button onclick="promptApiKeyChange()" id="btn-ai-key" class="w-full bg-zinc-950/60 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-700 text-zinc-400 font-bold py-2.5 rounded-2xl text-[11px] transition-all active:scale-95 flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-key text-[10px]"></i>
+                        <span>Gemini API-Key eingeben / ändern</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="ai-response-panel" class="hidden bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4 shadow-xl relative animate-in fade-in slide-in-from-bottom-4 duration-300">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] text-lime-400 font-bold uppercase tracking-wider flex items-center space-x-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles animate-pulse"></i>
+                        <span>Analyse & Antwort</span>
+                    </span>
+                    <button onclick="speakAIResult()" id="btn-speak-ai" class="text-zinc-500 hover:text-white transition-all text-xs flex items-center space-x-1.5 bg-zinc-950 border border-zinc-800 px-2 py-1 rounded-md">
+                        <i class="fa-solid fa-volume-high"></i>
+                        <span class="text-[10px]">Antwort vorlesen</span>
+                    </button>
+                </div>
+                <div id="ai-response-text" class="text-xs text-zinc-200 leading-relaxed space-y-3 select-text max-h-[300px] overflow-y-auto pr-1">
+                    </div>
+            </div>
+
+            <div class="space-y-3">
+                <h3 class="text-xs font-black tracking-wider uppercase text-zinc-500 px-1">Schnelle Fragen stellen</h3>
+                <div class="grid grid-cols-1 gap-2">
+                    <button onclick="askAI('Wie wechsle ich am besten von einer 12kg auf eine 16kg Kettlebell? ✨')" class="w-full text-left bg-zinc-900 border border-zinc-800 hover:border-zinc-700 p-3 rounded-xl text-xs text-zinc-300 transition-all flex justify-between items-center active:scale-[0.98]">
+                        <span>Wie wechsle ich sicher auf eine 16kg Kettlebell?</span>
+                        <i class="fa-solid fa-chevron-right text-zinc-600 text-[10px]"></i>
+                    </button>
+                    <button onclick="askAI('Mein unterer Rücken zwickt etwas nach den Swings. Worauf muss ich bei der Haltung achten? ✨')" class="w-full text-left bg-zinc-900 border border-zinc-800 hover:border-zinc-700 p-3 rounded-xl text-xs text-zinc-300 transition-all flex justify-between items-center active:scale-[0.98]">
+                        <span>Mein unterer Rücken zwickt bei Swings. Tipps?</span>
+                        <i class="fa-solid fa-chevron-right text-zinc-600 text-[10px]"></i>
+                    </button>
+                    <button onclick="askAI('Gib mir einen schnellen, extremen Motivationskick für mein heutiges Workout! ✨')" class="w-full text-left bg-zinc-900 border border-zinc-800 hover:border-zinc-700 p-3 rounded-xl text-xs text-zinc-300 transition-all flex justify-between items-center active:scale-[0.98]">
+                        <span>Gib mir einen schnellen Motivationsschub!</span>
+                        <i class="fa-solid fa-chevron-right text-zinc-600 text-[10px]"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-4 shadow-xl space-y-3">
+                <h4 class="text-xs font-black tracking-wider uppercase text-zinc-500 px-1">Individuelle Frage stellen</h4>
+                <div class="flex space-x-2">
+                    <textarea id="ai-user-query" rows="2" placeholder="Z.B.: Gibt es Alternativen für Thruster bei schmerzenden Handgelenken?" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-2xl p-3 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-lime-500 resize-none"></textarea>
+                    <button onclick="sendCustomQuestion()" id="btn-ai-send" class="w-12 bg-lime-400 hover:bg-lime-300 text-zinc-950 rounded-2xl flex items-center justify-center active:scale-95 transition-all shadow-md shadow-lime-500/10">
+                        <i id="ai-send-icon" class="fa-solid fa-paper-plane text-sm"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-guide" class="hidden space-y-6">
+            <h2 class="text-xl font-black text-white">Übungs-Guide (12 kg)</h2>
+            <p class="text-sm text-zinc-400">Hier findest du die exakte Ausführung und Sicherheits-Tipps direkt vom Trainer für dein Kettlebell-Set.</p>
+
+            <div class="space-y-4">
+                <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-extrabold text-white text-base">1. Goblet Squat (Kniebeuge)</h3>
+                        <span class="bg-zinc-800 text-[10px] font-bold uppercase text-lime-400 px-2.5 py-1 rounded-full">Workout A</span>
+                    </div>
+                    <div class="text-xs space-y-1 text-zinc-400">
+                        <p><strong class="text-zinc-200">Ziel:</strong> Vorderseite Oberschenkel, Gesäß, Rumpf.</p>
+                        <p><strong class="text-zinc-200">Ausführung:</strong> Kettlebell an den Hörnern eng an die Brust pressen. Schultern nach hinten-unten ziehen. Tief in die Kniebeuge gehen, Ellbogen gleiten an den Innenseiten der Knie vorbei.</p>
+                        <p class="text-lime-400/90 font-medium"><i class="fa-solid fa-lightbulb mr-1"></i> Trainer-Tipp: Drück dich am Tiefpunkt aktiv aus den Fersen heraus hoch.</p>
+                    </div>
+                </div>
+
+                <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-extrabold text-white text-base">2. Clean & Press beidhändig</h3>
+                        <span class="bg-zinc-800 text-[10px] font-bold uppercase text-lime-400 px-2.5 py-1 rounded-full">Workout A</span>
+                    </div>
+                    <div class="text-xs space-y-1 text-zinc-400">
+                        <p><strong class="text-zinc-200">Ziel:</strong> Schultern, Trizeps, oberer Rücken, Rumpfstabilität.</p>
+                        <p><strong class="text-zinc-200">Ausführung:</strong> Die Kettlebell dynamisch vom Boden auf Brusthöhe führen (Clean), sicher mit beiden Händen greifen und anschließend kontrolliert über den Kopf drücken (Press).</p>
+                        <p class="text-lime-400/90 font-medium"><i class="fa-solid fa-lightbulb mr-1"></i> Trainer-Tipp: Am obersten Punkt den Bauch fest anspannen, um den Hohlkreuz-Effekt zu vermeiden.</p>
+                    </div>
+                </div>
+
+                <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-extrabold text-white text-base">3. Einarmiges Rudern</h3>
+                        <span class="bg-zinc-800 text-[10px] font-bold uppercase text-lime-400 px-2.5 py-1 rounded-full">Workout A</span>
+                    </div>
+                    <div class="text-xs space-y-1 text-zinc-400">
+                        <p><strong class="text-zinc-200">Ziel:</strong> Breiter Rückenmuskel (Lat), oberer Rücken, Bizeps.</p>
+                        <p><strong class="text-zinc-200">Ausführung:</strong> Im stabilen Ausfallschritt auf dem vorderen Oberschenkel abstützen. Mit der anderen Hand die Kettlebell Richtung Bauchnabel ziehen. Der Ellbogen bleibt nah am Körper.</p>
+                        <p class="text-lime-400/90 font-medium"><i class="fa-solid fa-lightbulb mr-1"></i> Trainer-Tipp: Nicht reißen! Ziehe das Gewicht kontrolliert und spüre deinen Rückenmuskel arbeiten.</p>
+                    </div>
+                </div>
+
+                <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-extrabold text-white text-base">4. Kettlebell Swing</h3>
+                        <span class="bg-zinc-800 text-[10px] font-bold uppercase text-lime-400 px-2.5 py-1 rounded-full">Workout B</span>
+                    </div>
+                    <div class="text-xs space-y-1 text-zinc-400">
+                        <p><strong class="text-zinc-200">Ziel:</strong> Gesäß, Rückseite Oberschenkel, Hüft-Power, Rückenstrecker.</p>
+                        <p><strong class="text-zinc-200">Ausführung:</strong> Keine Kniebeuge! Nutze das Hüftscharnier (Hinterteil nach hinten schieben). Explosiv aufstehen und das Gesäß anspannen, um die Kettlebell nach vorn fliegen zu lassen.</p>
+                        <p class="text-lime-400/90 font-medium"><i class="fa-solid fa-lightbulb mr-1"></i> Trainer-Tipp: Die Kraft kommt komplett aus deiner Hüfte, deine Arme lenken das Gewicht nur wie Seile.</p>
+                    </div>
+                </div>
+
+                <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-extrabold text-white text-base">5. Thruster (Beidhändig)</h3>
+                        <span class="bg-zinc-800 text-[10px] font-bold uppercase text-lime-400 px-2.5 py-1 rounded-full">Workout B</span>
+                    </div>
+                    <div class="text-xs space-y-1 text-zinc-400">
+                        <p><strong class="text-zinc-200">Ziel:</strong> Ganzkörper, extreme Cardio- & Power-Belastung.</p>
+                        <p><strong class="text-zinc-200">Ausführung:</strong> Goblet Squat machen und direkt beim Aufstehen den Schwung aus den Beinen mitnehmen, um das Gewicht über den Kopf zu katapultieren.</p>
+                        <p class="text-lime-400/90 font-medium"><i class="fa-solid fa-lightbulb mr-1"></i> Trainer-Tipp: Atme tief ein beim Runtergehen und presse explosiv aus, wenn du das Gewicht nach oben drückst.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="modal-preview" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-zinc-800 w-full max-w-sm rounded-2xl p-6 space-y-5 shadow-2xl relative overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <button onclick="closePreviewModal()" class="absolute right-4 top-4 text-zinc-400 hover:text-white transition-all">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="space-y-1">
+                <span class="text-xs font-bold text-lime-400 uppercase tracking-widest" id="preview-tag">Zirkel-Kraft</span>
+                <h4 class="text-xl font-black text-white" id="preview-title">Workout A Vorschau</h4>
+                <p class="text-xs text-zinc-400" id="preview-meta">Dauer: ca. 15 Minuten • 3 Runden</p>
+            </div>
+
+            <div class="space-y-3 bg-zinc-950 p-3 rounded-xl border border-zinc-800 overflow-y-auto max-h-[220px]" id="preview-exercise-list">
+                </div>
+
+            <div class="flex space-x-3 pt-2">
+                <button onclick="closePreviewModal()" class="flex-1 bg-zinc-800 hover:bg-zinc-750 text-zinc-300 font-bold py-3 rounded-xl text-xs transition-all active:scale-95">
+                    Schließen
+                </button>
+                <button id="btn-preview-start" class="flex-1 bg-lime-400 hover:bg-lime-300 text-zinc-950 font-black py-3 rounded-xl text-xs transition-all shadow-md shadow-lime-500/10 active:scale-95">
+                    Workout starten!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-finish" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-zinc-800 w-full max-w-sm rounded-2xl p-6 space-y-4 shadow-2xl relative overflow-hidden">
+            <div class="w-12 h-12 bg-lime-500/20 rounded-full flex items-center justify-center text-lime-400 text-xl mx-auto shadow-lg shadow-lime-500/10">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <div class="text-center space-y-1">
+                <h4 class="text-lg font-black text-white">Hervorragende Arbeit!</h4>
+                <p class="text-xs text-zinc-400">Du hast die 15-Minuten Session sauber beendet. Wie fühlst du dich?</p>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <button onclick="selectFeeling('leicht')" class="feeling-btn p-3 border border-zinc-800 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-xs text-zinc-300 transition-all active:scale-95">😊 Leicht</button>
+                <button onclick="selectFeeling('perfekt')" class="feeling-btn p-3 border border-lime-500/30 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-xs text-white transition-all active:scale-95">💪 Perfekt</button>
+                <button onclick="selectFeeling('schwer')" class="feeling-btn p-3 border border-zinc-800 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-xs text-zinc-300 transition-all active:scale-95">🥵 Hart</button>
+            </div>
+            <button onclick="saveAndCloseWorkout()" class="w-full bg-lime-400 hover:bg-lime-300 text-zinc-950 font-black py-3 rounded-xl text-sm transition-all shadow-md shadow-lime-500/10 active:scale-95">
+                Session dauerhaft speichern
+            </button>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 bg-zinc-900 border border-lime-500 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-2xl flex items-center space-x-2 transition-all duration-300 translate-y-[-100px] opacity-0">
+        <i class="fa-solid fa-circle-check text-lime-400"></i>
+        <span id="toast-message">Meldung</span>
+    </div>
+
+    <footer class="bg-zinc-900/95 backdrop-blur-md border-t border-zinc-800 fixed bottom-0 left-0 right-0 z-30 shrink-0">
+        <nav class="max-w-md mx-auto px-4 py-2.5 flex items-center justify-around">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center space-y-1 text-lime-400 font-medium">
+                <div class="text-lg"><i class="fa-solid fa-house"></i></div>
+                <span class="text-[10px]">Dashboard</span>
+            </button>
+            <button onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center space-y-1 text-zinc-500">
+                <div class="text-lg"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                <span class="text-[10px]">Verlauf</span>
+            </button>
+            <button onclick="switchTab('ai-coach')" id="nav-ai-coach" class="flex flex-col items-center space-y-1 text-zinc-500">
+                <div class="text-lg"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <span class="text-[10px]">✨ KI-Coach</span>
+            </button>
+            <button onclick="switchTab('guide')" id="nav-guide" class="flex flex-col items-center space-y-1 text-zinc-500">
+                <div class="text-lg"><i class="fa-solid fa-book-open"></i></div>
+                <span class="text-[10px]">Guide</span>
+            </button>
+        </nav>
+    </footer>
+
+    <script>
+        let state = {
+            currentWeek: 1,
+            currentSession: 1, // 1, 2 oder 3 (Workout-Fortschritt in der Woche)
+            voiceCoach: true,
+            customRestTime: 90,
+            workoutBMode: 'emom',
+            history: [
+                {
+                    date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toLocaleDateString('de-DE'),
+                    type: 'Workout A',
+                    feeling: 'perfekt',
+                    duration: 15,
+                    details: 'Feine Kniebeugen & Ruder-Einheit mit 12 kg.'
+                }
+            ],
+            activeWorkout: null,
+            restTimer: {
+                time: 90,
+                interval: null
+            },
+            emom: {
+                currentMinute: 1,
+                secondsRemaining: 60,
+                isRunning: false,
+                interval: null,
+                feeling: 'perfekt'
+            }
+        };
+
+        // Trainings-Wochen-Struktur basierend auf dem Video-Konzept
+        const weeklyWorkouts = {
+            1: ['A', 'B', 'A'], // Woche 1: Workout A, Workout B, Workout A
+            2: ['B', 'A', 'B']  // Woche 2: Workout B, Workout A, Workout B
+        };
+
+        const workoutDetails = {
+            'A': {
+                name: 'Kraft & Muskelaufbau',
+                tag: 'Zirkel-Kraft',
+                color: 'text-lime-400',
+                badgeBg: 'bg-lime-500/10 border-lime-500/20',
+                exercises: [
+                    { name: 'Goblet Squats', desc: '8-12 Wdh. • Oberschenkel & Po' },
+                    { name: 'Clean & Press beidhändig', desc: '6-12 Wdh. • Schulter-Power' },
+                    { name: 'Einarmiges Rudern', desc: '10-15 Wdh. • Rücken & Bizeps' }
+                ]
+            },
+            'B': {
+                name: 'Ausdauer & Core-Power',
+                tag: 'Conditioning',
+                color: 'text-teal-400',
+                badgeBg: 'bg-teal-500/10 border-teal-500/20',
+                exercises: [
+                    { name: 'Kettlebell Swings', desc: '15-20 Wdh. oder 30s Belastung' },
+                    { name: 'Beidhändige Thruster', desc: '5-6 Wdh. oder 20s Belastung' }
+                ]
+            }
+        };
+
+        // API-Key wird NICHT im Code hinterlegt (die App liegt öffentlich auf GitHub Pages).
+        // Stattdessen lokal pro Gerät im localStorage — Abfrage beim ersten KI-Klick.
+        let apiKey = localStorage.getItem('kb_gemini_key') || "";
+
+        function loadState() {
+            const savedState = localStorage.getItem('kb_pro_coach_state');
+            if (savedState) {
+                try {
+                    const parsed = JSON.parse(savedState);
+                    if (parsed.history) state.history = parsed.history;
+                    if (parsed.currentWeek) state.currentWeek = parsed.currentWeek;
+                    if (parsed.currentSession) state.currentSession = parsed.currentSession;
+                    if (parsed.customRestTime) state.customRestTime = parsed.customRestTime;
+                    if (parsed.voiceCoach !== undefined) state.voiceCoach = parsed.voiceCoach;
+                    if (parsed.workoutBMode) state.workoutBMode = parsed.workoutBMode;
+                } catch (e) {
+                    console.error("Daten konnten nicht geladen werden.", e);
+                }
+            }
+            updateVoiceIndicator();
+            updateRestTimerButtons();
+            renderDashboardFlow();
+            renderHistory();
+            initSwipeToDismiss();
+        }
+
+        function saveState() {
+            localStorage.setItem('kb_pro_coach_state', JSON.stringify(state));
+            renderDashboardFlow();
+        }
+
+        // ===== API-KEY HANDLING (lokal, sicher, nie im Code) =====
+        function ensureApiKey() {
+            if (apiKey) return true;
+            const entered = window.prompt(
+                "🔑 Gemini API-Key eingeben\n\n" +
+                "Für den KI-Coach brauchst du einen kostenlosen Google-Gemini-Schlüssel:\n" +
+                "aistudio.google.com → 'Get API key'.\n\n" +
+                "Er wird NUR lokal auf diesem Gerät gespeichert (localStorage) und nie an Dritte übertragen.",
+                ""
+            );
+            if (entered && entered.trim()) {
+                apiKey = entered.trim();
+                localStorage.setItem('kb_gemini_key', apiKey);
+                showNotification("API-Key lokal gespeichert 🔑");
+                return true;
+            }
+            showNotification("Ohne Key kein KI-Coach.");
+            return false;
+        }
+
+        function promptApiKeyChange() {
+            const status = apiKey ? "Aktuell ist ein Key gespeichert." : "Aktuell ist KEIN Key gespeichert.";
+            const entered = window.prompt(
+                "🔑 Gemini API-Key\n\n" + status + "\n\n" +
+                "Neuen Key eingeben (Feld leeren = Key löschen):",
+                apiKey || ""
+            );
+            if (entered === null) return; // Abbruch
+            apiKey = entered.trim();
+            if (apiKey) {
+                localStorage.setItem('kb_gemini_key', apiKey);
+                showNotification("API-Key gespeichert 🔑");
+            } else {
+                localStorage.removeItem('kb_gemini_key');
+                showNotification("API-Key gelöscht.");
+            }
+        }
+
+        // Dashboard-Verlaufssteuerung & Kachel-Aktualisierung
+        function renderDashboardFlow() {
+            const currentWeek = state.currentWeek;
+            const currentSession = state.currentSession;
+            const workoutType = weeklyWorkouts[currentWeek][currentSession - 1];
+            const details = workoutDetails[workoutType];
+
+            document.getElementById('current-week-badge').innerText = `Woche ${currentWeek}`;
+            document.getElementById('hero-session-title').innerText = `Workout ${currentSession} von 3 • Woche ${currentWeek}`;
+
+            const letterEl = document.getElementById('hero-workout-letter');
+            const nameEl = document.getElementById('hero-workout-name');
+            const badgeEl = document.getElementById('hero-workout-badge');
+            const cardEl = document.getElementById('hero-workout-card');
+
+            letterEl.innerText = workoutType;
+            letterEl.className = `${details.color} text-3xl font-black mr-2`;
+            nameEl.innerText = details.name;
+
+            badgeEl.innerText = workoutType;
+            badgeEl.className = `w-12 h-12 rounded-2xl border flex items-center justify-center text-xl font-bold transition-all ${details.color} ${details.badgeBg}`;
+
+            if (workoutType === 'A') {
+                cardEl.className = "bg-gradient-to-br from-zinc-900 to-zinc-950 border border-lime-500/40 rounded-3xl p-6 shadow-xl relative overflow-hidden pulse-glow-lime";
+            } else {
+                cardEl.className = "bg-gradient-to-br from-zinc-900 to-zinc-950 border border-teal-500/40 rounded-3xl p-6 shadow-xl relative overflow-hidden";
+            }
+
+            const exercisesContainer = document.getElementById('hero-exercise-list');
+            exercisesContainer.innerHTML = '';
+            details.exercises.forEach(ex => {
+                exercisesContainer.innerHTML += `
+                    <div class="flex items-start space-x-2 text-xs">
+                        <span class="text-lime-500 mt-0.5"><i class="fa-solid fa-circle-check"></i></span>
+                        <div>
+                            <strong class="text-zinc-100 block font-bold">${ex.name}</strong>
+                            <span class="text-[10px] text-zinc-400">${ex.desc}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            renderRoadmap();
+        }
+
+        function renderRoadmap() {
+            const btnW1 = document.getElementById('btn-week-tab-1');
+            const btnW2 = document.getElementById('btn-week-tab-2');
+            if (state.currentWeek === 1) {
+                btnW1.className = "px-2.5 py-1 rounded text-[10px] font-black bg-lime-400 text-zinc-950 shadow-md";
+                btnW2.className = "px-2.5 py-1 rounded text-[10px] font-bold text-zinc-500 hover:text-white";
+            } else {
+                btnW1.className = "px-2.5 py-1 rounded text-[10px] font-bold text-zinc-500 hover:text-white";
+                btnW2.className = "px-2.5 py-1 rounded text-[10px] font-black bg-lime-400 text-zinc-950 shadow-md";
+            }
+
+            const currentSession = state.currentSession;
+            const weekList = weeklyWorkouts[state.currentWeek];
+
+            for (let i = 1; i <= 3; i++) {
+                const nodeIcon = document.getElementById(`step-icon-${i}`);
+                const nodeLabel = document.getElementById(`step-label-${i}`);
+                const workoutType = weekList[i - 1];
+
+                if (i < currentSession) {
+                    nodeIcon.className = "w-10 h-10 rounded-full border-2 border-lime-500 bg-lime-500 text-zinc-950 flex items-center justify-center text-sm font-black shadow-lg shadow-lime-500/20";
+                    nodeIcon.innerHTML = `<i class="fa-solid fa-check"></i>`;
+                    nodeLabel.innerText = `Workout ${i} (Erledigt)`;
+                    nodeLabel.className = "text-[9px] font-black text-lime-400";
+                } else if (i === currentSession) {
+                    nodeIcon.className = "w-10 h-10 rounded-full border-2 border-lime-400 bg-zinc-950 text-lime-400 flex items-center justify-center text-sm font-black ring-4 ring-lime-950/40 animate-pulse";
+                    nodeIcon.innerText = workoutType;
+                    nodeLabel.innerText = `Workout ${i} (Heute)`;
+                    nodeLabel.className = "text-[9px] font-black text-white";
+                } else {
+                    nodeIcon.className = "w-10 h-10 rounded-full border-2 border-zinc-800 bg-zinc-950 text-zinc-600 flex items-center justify-center text-sm font-black";
+                    nodeIcon.innerText = workoutType;
+                    nodeLabel.innerText = `Workout ${i}`;
+                    nodeLabel.className = "text-[9px] font-medium text-zinc-500";
+                }
+            }
+        }
+
+        // HOCHWERTIGE SWIPE-TO-DISMISS (NACH UNTEN WISCHEN) STEUERUNG
+        function initSwipeToDismiss() {
+            const overlay = document.getElementById('workout-overlay');
+            let startY = 0;
+            let startX = 0;
+            let isDragging = false;
+
+            overlay.addEventListener('touchstart', (e) => {
+                if (overlay.scrollTop <= 0) {
+                    startY = e.touches[0].clientY;
+                    startX = e.touches[0].clientX;
+                    isDragging = true;
+                    overlay.style.transition = 'none';
+                } else {
+                    isDragging = false;
+                }
+            }, { passive: true });
+
+            overlay.addEventListener('touchmove', (e) => {
+                if (!isDragging) return;
+                const currentY = e.touches[0].clientY;
+                const currentX = e.touches[0].clientX;
+                const deltaY = currentY - startY;
+                const deltaX = currentX - startX;
+
+                if (deltaY > 0 && Math.abs(deltaY) > Math.abs(deltaX)) {
+                    if (e.cancelable) {
+                        e.preventDefault();
+                    }
+                    overlay.style.transform = `translateY(${deltaY}px)`;
+                }
+            }, { passive: false });
+
+            overlay.addEventListener('touchend', (e) => {
+                if (!isDragging) return;
+                isDragging = false;
+
+                const currentY = e.changedTouches[0].clientY;
+                const deltaY = currentY - startY;
+
+                overlay.style.transition = 'transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1)';
+
+                if (deltaY > 120) {
+                    overlay.style.transform = 'translateY(100%)';
+                    setTimeout(() => {
+                        abortWorkout();
+                        overlay.style.transform = 'none';
+                    }, 250);
+                } else {
+                    overlay.style.transform = 'none';
+                }
+                startY = 0;
+                startX = 0;
+            });
+        }
+
+        // EXTREM ROBUSTES GEMINI API INTEGRATIONS SYSTEM MIT EXPONENTIAL BACKOFF
+        async function fetchGeminiAI(userPrompt, sysInstruction = "") {
+            const endpointUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }]
+            };
+            if (sysInstruction) {
+                payload.systemInstruction = { parts: [{ text: sysInstruction }] };
+            }
+
+            let retryDelay = 1000;
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const response = await fetch(endpointUrl, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) {
+                        const jsonResult = await response.json();
+                        return jsonResult.candidates?.[0]?.content?.parts?.[0]?.text || "Keine Antwort vom KI-Coach erhalten.";
+                    }
+
+                    // 400/403 = ungültiger oder fehlender Key: sofort abbrechen, kein Retry.
+                    if (response.status === 400 || response.status === 403) {
+                        throw new Error("Dein Gemini API-Key fehlt oder ist ungültig. Tippe im KI-Coach unten auf 'API-Key eingeben / ändern'.");
+                    }
+                } catch (error) {
+                    if (error.message && error.message.includes("API-Key")) throw error;
+                }
+                await new Promise(resolve => setTimeout(resolve, retryDelay));
+                retryDelay *= 2;
+            }
+            throw new Error("Fehler bei der Verbindung zum KI-Trainer. Überprüfe bitte deine Internetverbindung.");
+        }
+
+        const aiSystemInstruction = "Du bist ein extrem motivierender, zertifizierter Kettlebell-Personal-Trainer namens 'KB-Coach Pro AI'. " +
+                                     "Du berätst deinen Athleten, der mit einer einzigen 12kg Kettlebell trainiert und George Thomas' 15-Minuten-Ganzkörperprogramm (Workout A: Kniebeuge, Clean & Press, Rudern; Workout B: Swings & Thrusters) absolviert. " +
+                                     "Antworte immer auf Deutsch, kurz, athletisch, professionell und packend. Nutze Absätze und Aufzählungspunkte für maximale Lesbarkeit auf Handys.";
+
+        async function askAI(question) {
+            if (!ensureApiKey()) return;
+
+            const responsePanel = document.getElementById('ai-response-panel');
+            const responseText = document.getElementById('ai-response-text');
+            const btnAnalyze = document.getElementById('btn-ai-analyze');
+            const btnSend = document.getElementById('btn-ai-send');
+            const sendIcon = document.getElementById('ai-send-icon');
+
+            responsePanel.classList.remove('hidden');
+            responseText.innerHTML = `
+                <div class="flex items-center space-x-2 text-zinc-500 animate-pulse py-2">
+                    <i class="fa-solid fa-spinner animate-spin"></i>
+                    <span>George überlegt...</span>
+                </div>
+            `;
+
+            btnAnalyze.disabled = true;
+            btnSend.disabled = true;
+            sendIcon.className = "fa-solid fa-circle-notch animate-spin text-zinc-500";
+
+            const richPrompt = `Kontext: Der Athlet befindet sich gerade in Trainingswoche ${state.currentWeek} bei Workout ${state.currentSession} von 3. ` +
+                               `Seine bisherige Historie: ${JSON.stringify(state.history.slice(0, 3))}. ` +
+                               `Er hat eine Frage an dich: "${question}"`;
+
+            try {
+                const aiResult = await fetchGeminiAI(richPrompt, aiSystemInstruction);
+                const formattedResult = aiResult
+                    .replace(/\*\*(.*?)\*\*/g, '<strong class="text-lime-400 font-extrabold">$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em class="text-zinc-300 italic">$1</em>')
+                    .replace(/\n/g, '<br>');
+
+                responseText.innerHTML = formattedResult;
+                coachSpeak("Antwort empfangen. Tippe auf Vorlesen, um sie zu hören.");
+            } catch (err) {
+                responseText.innerHTML = `<span class="text-red-400 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i> ${err.message}</span>`;
+                showNotification("KI-Anfrage fehlgeschlagen 🔌");
+            } finally {
+                btnAnalyze.disabled = false;
+                btnSend.disabled = false;
+                sendIcon.className = "fa-solid fa-paper-plane text-sm";
+            }
+        }
+
+        function sendCustomQuestion() {
+            const queryInput = document.getElementById('ai-user-query');
+            const text = queryInput.value.trim();
+            if (!text) {
+                showNotification("Bitte gib eine Frage ein!");
+                return;
+            }
+            askAI(text);
+            queryInput.value = '';
+        }
+
+        function analyzeTrainingWithAI() {
+            const historyContext = state.history.length > 0
+                ? JSON.stringify(state.history)
+                : "Noch keine dokumentierten Einheiten vorhanden.";
+
+            const prompt = `Analysiere bitte meinen gesamten bisherigen Trainingsverlauf und erstelle mir ein motivierendes, professionelles Zwischenzeugnis. ` +
+                           `Gib mir konkrete Tipps für meine 12kg Kettlebell, meine Trainingsfrequenz und mein Wohlbefinden. ` +
+                           `Hier sind meine Trainingslogs: ${historyContext}`;
+
+            askAI(prompt);
+        }
+
+        function speakAIResult() {
+            const textToSpeak = document.getElementById('ai-response-text').innerText;
+            if (!textToSpeak || textToSpeak.includes("George überlegt...")) {
+                showNotification("Noch keine Antwort zum Vorlesen vorhanden!");
+                return;
+            }
+            const oldVoiceState = state.voiceCoach;
+            state.voiceCoach = true;
+            coachSpeak(textToSpeak);
+            state.voiceCoach = oldVoiceState;
+            showNotification("Antwort wird vorgelesen... 🔊");
+        }
+
+        function startTodayWorkout() {
+            const workoutType = weeklyWorkouts[state.currentWeek][state.currentSession - 1];
+            startWorkout(workoutType);
+        }
+
+        function changeWeekManual(weekNum) {
+            state.currentWeek = weekNum;
+            state.currentSession = 1;
+            saveState();
+            showNotification(`Trainingsplan auf Woche ${weekNum} gewechselt!`);
+            coachSpeak("Woche " + weekNum + " ausgewählt. Bereit für Workout Eins.");
+        }
+
+        function jumpToSession(sessionNum) {
+            state.currentSession = sessionNum;
+            saveState();
+            showNotification(`Plan auf Workout ${sessionNum} gesetzt!`);
+            const workoutType = weeklyWorkouts[state.currentWeek][sessionNum - 1];
+            coachSpeak("Workout " + sessionNum + " ausgewählt. Workout " + (workoutType === 'A' ? 'A' : 'B') + " ist bereit.");
+        }
+
+        function startWorkout(type) {
+            state.activeWorkout = {
+                type: type,
+                round: 1,
+                feeling: 'perfekt',
+                completedReps: {}
+            };
+
+            const overlay = document.getElementById('workout-overlay');
+            overlay.style.transform = 'none';
+            overlay.classList.remove('hidden');
+
+            if (type === 'A') {
+                document.getElementById('workout-b-screen').classList.add('hidden');
+                document.getElementById('workout-a-screen').classList.remove('hidden');
+                coachSpeak("Workout A gestartet. Kraftfokus. Erste Runde Goblet Squats!");
+                setupWorkoutAScreen();
+            } else if (type === 'B') {
+                document.getElementById('workout-a-screen').classList.add('hidden');
+                document.getElementById('workout-b-screen').classList.remove('hidden');
+                coachSpeak("Workout B im " + (state.workoutBMode === 'emom' ? 'Emom' : 'Intervall') + " Modus gestartet. Bereite dich auf die Kettlebell Swings vor!");
+                setupWorkoutBScreen();
+            }
+            showNotification(`Workout ${type} gestartet!`);
+        }
+
+        function setupWorkoutAScreen() {
+            document.getElementById('workout-a-round-title').innerText = `Runde ${state.activeWorkout.round} von 3`;
+
+            const dots = document.getElementById('round-indicator-dots').children;
+            for(let i=0; i<3; i++) {
+                if (i < state.activeWorkout.round) {
+                    dots[i].className = 'w-6 h-1.5 rounded-full bg-lime-400';
+                } else {
+                    dots[i].className = 'w-6 h-1.5 rounded-full bg-zinc-800';
+                }
+            }
+
+            const exercises = [
+                { id: 'goblet', name: '1. Goblet Squat', target: '8-12 Wdh.' },
+                { id: 'clean', name: '2. Clean & Press (Beidhändig)', target: '6-12 Wdh.' },
+                { id: 'row', name: '3. Einarmiges Rudern', target: '10-15 Wdh. (Seitenwechsel)' }
+            ];
+
+            const listContainer = document.getElementById('workout-a-exercises');
+            listContainer.innerHTML = '';
+
+            exercises.forEach(ex => {
+                const key = `R${state.activeWorkout.round}_${ex.id}`;
+                const checked = state.activeWorkout.completedReps[key] ? 'checked' : '';
+                const val = state.activeWorkout.completedReps[key] || '';
+
+                const div = document.createElement('div');
+                div.className = `p-4 rounded-xl border transition-all duration-200 flex items-center justify-between ${checked ? 'bg-zinc-900/40 border-zinc-800 opacity-60' : 'bg-zinc-900 border-zinc-800'}`;
+                div.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <input type="checkbox" id="check-${ex.id}" ${checked} onchange="toggleExercise('${ex.id}')" class="w-6 h-6 rounded border-zinc-700 bg-zinc-800 text-lime-500 focus:ring-lime-400 accent-lime-400">
+                        <div>
+                            <span class="text-sm font-bold text-white block">${ex.name}</span>
+                            <span class="text-xs text-zinc-400">Ziel: ${ex.target}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-1.5">
+                        <input type="number" id="input-${ex.id}" value="${val}" placeholder="Wdh" onchange="saveReps('${ex.id}', this.value)" class="w-16 bg-zinc-950 border border-zinc-800 text-center text-sm font-bold text-lime-400 py-1.5 rounded-lg focus:outline-none focus:border-lime-400">
+                    </div>
+                `;
+                listContainer.appendChild(div);
+            });
+
+            const actionBtn = document.getElementById('workout-a-action-btn');
+            if (state.activeWorkout.round === 3) {
+                actionBtn.innerHTML = `<span>Workout abschließen</span> <i class="fa-solid fa-circle-check"></i>`;
+            } else {
+                actionBtn.innerHTML = `<span>Runde abschließen</span> <i class="fa-solid fa-hourglass"></i>`;
+            }
+        }
+
+        function toggleExercise(id) {
+            const key = `R${state.activeWorkout.round}_${id}`;
+            const checkbox = document.getElementById(`check-${id}`);
+            const input = document.getElementById(`input-${id}`);
+
+            if (checkbox.checked) {
+                state.activeWorkout.completedReps[key] = input.value || 10;
+                if (!input.value) input.value = 10;
+                coachSpeak((id === 'goblet' ? 'Kniebeugen' : id === 'clean' ? 'Überkopfdrücken' : 'Rudern') + " erledigt!");
+            } else {
+                delete state.activeWorkout.completedReps[key];
+            }
+            setupWorkoutAScreen();
+        }
+
+        function saveReps(id, value) {
+            const key = `R${state.activeWorkout.round}_${id}`;
+            state.activeWorkout.completedReps[key] = value;
+            const checkbox = document.getElementById(`check-${id}`);
+            if (value && !checkbox.checked) {
+                checkbox.checked = true;
+                toggleExercise(id);
+            }
+        }
+
+        function nextRoundOrFinish() {
+            if (state.activeWorkout.round < 3) {
+                startRestTimer();
+            } else {
+                openFinishModal();
+            }
+        }
+
+        function startRestTimer() {
+            clearInterval(state.restTimer.interval);
+            document.getElementById('rest-timer-overlay').classList.remove('hidden');
+
+            const exercisesList = document.getElementById('workout-a-exercises');
+            if (exercisesList) {
+                exercisesList.classList.remove('hidden');
+                exercisesList.classList.add('opacity-40', 'pointer-events-none');
+            }
+            document.getElementById('workout-a-action-btn').classList.add('hidden');
+
+            state.restTimer.time = state.customRestTime;
+            document.getElementById('rest-countdown').innerText = String(state.restTimer.time) + "s";
+            coachSpeak("Runde beendet. Starte Pause für " + String(state.restTimer.time) + " Sekunden.");
+
+            state.restTimer.interval = setInterval(() => {
+                try {
+                    state.restTimer.time--;
+                    const countdownEl = document.getElementById('rest-countdown');
+                    if (countdownEl) {
+                        countdownEl.innerText = String(state.restTimer.time) + "s";
+                    }
+
+                    if (state.restTimer.time <= 3 && state.restTimer.time > 0) {
+                        playAlertBeep(600, 0.1);
+                        coachSpeak(String(state.restTimer.time));
+                    }
+
+                    if (state.restTimer.time <= 0) {
+                        playAlertBeep(900, 0.4);
+                        skipRest();
+                    }
+                } catch (err) {
+                    console.error("Fehler im Pausen-Timer-Loop:", err);
+                }
+            }, 1000);
+        }
+
+        function skipRest() {
+            clearInterval(state.restTimer.interval);
+            document.getElementById('rest-timer-overlay').classList.add('hidden');
+
+            const exercisesList = document.getElementById('workout-a-exercises');
+            if (exercisesList) {
+                exercisesList.classList.remove('opacity-40', 'pointer-events-none');
+            }
+            document.getElementById('workout-a-action-btn').classList.remove('hidden');
+
+            state.activeWorkout.round++;
+            coachSpeak("Pause vorbei. Starte Runde " + String(state.activeWorkout.round) + "!");
+            setupWorkoutAScreen();
+        }
+
+        function setWorkoutBMode(mode) {
+            if (state.emom.isRunning) {
+                showNotification("Modus während aktivem Workout gesperrt!");
+                return;
+            }
+            state.workoutBMode = mode;
+            saveState();
+
+            const emomBtn = document.getElementById('btn-mode-emom');
+            const intervalBtn = document.getElementById('btn-mode-interval');
+
+            if (mode === 'emom') {
+                emomBtn.className = "py-1.5 text-xs font-extrabold rounded-md bg-lime-400 text-zinc-950 transition-all";
+                intervalBtn.className = "py-1.5 text-xs font-semibold rounded-md text-zinc-400 transition-all";
+                coachSpeak("EMOM-Modus mit festem Wiederholungsziel ausgewählt.");
+            } else {
+                emomBtn.className = "py-1.5 text-xs font-semibold rounded-md text-zinc-400 transition-all";
+                intervalBtn.className = "py-1.5 text-xs font-extrabold rounded-md bg-lime-400 text-zinc-950 transition-all";
+                coachSpeak("Intervall-Modus ausgewählt.");
+            }
+            setupWorkoutBScreen();
+        }
+
+        function setupWorkoutBScreen() {
+            clearInterval(state.emom.interval);
+            state.emom = {
+                currentMinute: 1,
+                secondsRemaining: 60,
+                isRunning: false,
+                interval: null,
+                feeling: 'perfekt'
+            };
+            document.getElementById('emom-play-icon').className = "fa-solid fa-play";
+            updateEmomUI();
+        }
+
+        function updateEmomUI() {
+            const min = state.emom.currentMinute;
+            const isSwingMinute = min % 2 !== 0;
+            const sec = state.emom.secondsRemaining;
+
+            document.getElementById('emom-minute-display').innerText = `Minute ${min}/14`;
+            document.getElementById('emom-timer-display').innerText = sec;
+
+            const ring = document.getElementById('emom-progress-ring');
+            const circumference = 502;
+            const offset = (sec / 60) * circumference;
+            ring.style.strokeDashoffset = circumference - offset;
+
+            const phaseBadge = document.getElementById('emom-phase-display');
+            const typeHeader = document.getElementById('emom-exercise-type');
+            const exName = document.getElementById('emom-exercise-name');
+            const exDesc = document.getElementById('emom-exercise-desc');
+            const iconEl = document.getElementById('emom-exercise-icon');
+            const previewEl = document.getElementById('emom-next-preview');
+
+            if (state.workoutBMode === 'emom') {
+                typeHeader.innerText = "Aktuelle Übung (EMOM)";
+                if (isSwingMinute) {
+                    exName.innerText = "Kettlebell Swings";
+                    exDesc.innerText = "Führe 15 bis 20 kraftvolle Hüft-Swings aus. Den Rest der Minute hast du Pause!";
+                    previewEl.innerText = "Als Nächstes: Thruster (5-6 Wdh)";
+                    iconEl.className = "fa-solid fa-rotate-right text-3xl text-zinc-800";
+                } else {
+                    exName.innerText = "Beidhändige Thruster";
+                    exDesc.innerText = "Führe 5 bis 6 explosive Thruster aus (Squat + Überkopf). Den Rest der Minute hast du Pause!";
+                    previewEl.innerText = "Als Nächstes: Swing (15-20 Wdh)";
+                    iconEl.className = "fa-solid fa-arrows-up-to-line text-3xl text-zinc-800";
+                }
+
+                if (sec <= 10) {
+                    ring.classList.replace('stroke-lime-400', 'stroke-red-500') || ring.classList.add('stroke-red-500');
+                    phaseBadge.innerText = "Bereitmachen!";
+                    phaseBadge.className = "text-[10px] font-bold text-red-500 mt-1 uppercase animate-pulse";
+                } else {
+                    ring.classList.replace('stroke-red-500', 'stroke-lime-400');
+                    phaseBadge.innerText = "Aktion & Pause";
+                    phaseBadge.className = "text-[10px] font-bold text-lime-400 mt-1 uppercase";
+                }
+
+            } else {
+                typeHeader.innerText = "Aktuelle Übung (Intervall)";
+                if (isSwingMinute) {
+                    exName.innerText = "Kettlebell Swings";
+                    previewEl.innerText = "Als Nächstes: Thruster (20s / 40s)";
+                    iconEl.className = "fa-solid fa-rotate-right text-3xl text-zinc-800";
+
+                    if (sec > 30) {
+                        phaseBadge.innerText = "BELASTUNG!";
+                        phaseBadge.className = "text-[10px] font-bold text-red-500 mt-1 uppercase animate-bounce";
+                        exDesc.innerText = `Arbeite für weitere ${sec - 30} Sekunden an deinen kontrollierten Swings!`;
+                        ring.classList.replace('stroke-lime-400', 'stroke-red-500') || ring.classList.add('stroke-red-500');
+                    } else {
+                        phaseBadge.innerText = "Pause";
+                        phaseBadge.className = "text-[10px] font-bold text-lime-400 mt-1 uppercase";
+                        exDesc.innerText = `Absolutes Durchatmen für die nächsten ${sec} Sekunden. Lockere deine Arme.`;
+                        ring.classList.replace('stroke-red-500', 'stroke-lime-400');
+                    }
+                } else {
+                    exName.innerText = "Kettlebell Thruster";
+                    previewEl.innerText = "Als Nächstes: Swings (30s / 30s)";
+                    iconEl.className = "fa-solid fa-arrows-up-to-line text-3xl text-zinc-800";
+
+                    if (sec > 40) {
+                        phaseBadge.innerText = "BELASTUNG!";
+                        phaseBadge.className = "text-[10px] font-bold text-red-500 mt-1 uppercase animate-bounce";
+                        exDesc.innerText = `Arbeite für weitere ${sec - 40} Sekunden an deinen beidhändigen Thrustern!`;
+                        ring.classList.replace('stroke-lime-400', 'stroke-red-500') || ring.classList.add('stroke-red-500');
+                    } else {
+                        phaseBadge.innerText = "Pause";
+                        phaseBadge.className = "text-[10px] font-bold text-lime-400 mt-1 uppercase";
+                        exDesc.innerText = `Trinke etwas. Nutze die vollen ${sec} Sekunden Erholung für deine Beine.`;
+                        ring.classList.replace('stroke-red-500', 'stroke-lime-400');
+                    }
+                }
+            }
+        }
+
+        function toggleEmom() {
+            if (state.emom.isRunning) {
+                clearInterval(state.emom.interval);
+                state.emom.isRunning = false;
+                document.getElementById('emom-play-icon').className = "fa-solid fa-play";
+                coachSpeak("Intervall pausiert.");
+                showNotification("Workout pausiert");
+            } else {
+                state.emom.isRunning = true;
+                document.getElementById('emom-play-icon').className = "fa-solid fa-pause";
+                coachSpeak("Es geht los!");
+                showNotification("Timer läuft!");
+
+                playAlertBeep(440, 0.15);
+
+                state.emom.interval = setInterval(() => {
+                    try {
+                        state.emom.secondsRemaining--;
+
+                        const min = state.emom.currentMinute;
+                        const isSwing = min % 2 !== 0;
+                        const sec = state.emom.secondsRemaining;
+
+                        if (state.workoutBMode === 'interval') {
+                            if (isSwing && sec === 30) {
+                                coachSpeak("Pause! Beine lockern.");
+                            } else if (!isSwing && sec === 40) {
+                                coachSpeak("Pause! Erhol dich.");
+                            }
+                        }
+
+                        if (sec <= 3 && sec > 0) {
+                            playAlertBeep(600, 0.1);
+                            coachSpeak(String(sec));
+                        }
+
+                        if (sec <= 0) {
+                            playAlertBeep(900, 0.4);
+                            if (state.emom.currentMinute >= 14) {
+                                clearInterval(state.emom.interval);
+                                openFinishModal();
+                            } else {
+                                state.emom.currentMinute++;
+                                state.emom.secondsRemaining = 60;
+
+                                const nextSwing = state.emom.currentMinute % 2 !== 0;
+                                if (nextSwing) {
+                                    coachSpeak("Minute " + String(state.emom.currentMinute) + ". Bereitmachen für Swings!");
+                                } else {
+                                    coachSpeak("Minute " + String(state.emom.currentMinute) + ". Bereitmachen für Thruster!");
+                                }
+                            }
+                        }
+                        updateEmomUI();
+                    } catch (err) {
+                        console.error("Fehler im EMOM-Timer-Loop:", err);
+                    }
+                }, 1000);
+            }
+        }
+
+        function prevEmomMinute() {
+            if (state.emom.currentMinute > 1) {
+                state.emom.currentMinute--;
+                state.emom.secondsRemaining = 60;
+                coachSpeak("Wechsle zurück auf Minute " + String(state.emom.currentMinute));
+                updateEmomUI();
+            }
+        }
+
+        function nextEmomMinute() {
+            if (state.emom.currentMinute < 14) {
+                state.emom.currentMinute++;
+                state.emom.secondsRemaining = 60;
+                coachSpeak("Wechsle vor auf Minute " + String(state.emom.currentMinute));
+                updateEmomUI();
+            } else {
+                clearInterval(state.emom.interval);
+                openFinishModal();
+            }
+        }
+
+        function finishWorkoutBEarly() {
+            clearInterval(state.emom.interval);
+            openFinishModal();
+        }
+
+        function abortWorkout() {
+            clearInterval(state.restTimer.interval);
+            clearInterval(state.emom.interval);
+            state.activeWorkout = null;
+
+            document.getElementById('workout-overlay').classList.add('hidden');
+            document.getElementById('workout-overlay').style.transform = 'none';
+
+            const exercisesList = document.getElementById('workout-a-exercises');
+            if (exercisesList) {
+                exercisesList.classList.remove('opacity-40', 'pointer-events-none');
+            }
+            document.getElementById('rest-timer-overlay').classList.add('hidden');
+            document.getElementById('workout-a-action-btn').classList.remove('hidden');
+
+            coachSpeak("Workout abgebrochen.");
+            showNotification("Workout abgebrochen.");
+        }
+
+        let confettiParticles = [];
+        let confettiActive = false;
+
+        function startConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            confettiParticles = [];
+            for (let i = 0; i < 150; i++) {
+                confettiParticles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    r: Math.random() * 6 + 4,
+                    d: Math.random() * canvas.height,
+                    color: `hsl(${Math.random() * 360}, 80%, 60%)`,
+                    tilt: Math.random() * 10 - 5,
+                    tiltAngleIncremental: Math.random() * 0.07 + 0.02,
+                    tiltAngle: 0
+                });
+            }
+
+            confettiActive = true;
+            animateConfetti(ctx, canvas);
+            setTimeout(() => { confettiActive = false; }, 4000);
+        }
+
+        function animateConfetti(ctx, canvas) {
+            if (!confettiActive && confettiParticles.length === 0) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                return;
+            }
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            confettiParticles.forEach((p, idx) => {
+                p.tiltAngle += p.tiltAngleIncremental;
+                p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2;
+                p.x += Math.sin(p.tiltAngle);
+                p.tilt = Math.sin(p.tiltAngle - idx / 3) * 15;
+
+                ctx.beginPath();
+                ctx.lineWidth = p.r;
+                ctx.strokeStyle = p.color;
+                ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+                ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+                ctx.stroke();
+
+                if (p.y > canvas.height) {
+                    if (confettiActive) {
+                        confettiParticles[idx] = {
+                            x: Math.random() * canvas.width,
+                            y: -20,
+                            r: p.r,
+                            d: p.d,
+                            color: p.color,
+                            tilt: p.tilt,
+                            tiltAngleIncremental: p.tiltAngleIncremental,
+                            tiltAngle: p.tiltAngle
+                        };
+                    } else {
+                        confettiParticles.splice(idx, 1);
+                    }
+                }
+            });
+
+            requestAnimationFrame(() => animateConfetti(ctx, canvas));
+        }
+
+        function openFinishModal() {
+            document.getElementById('modal-finish').classList.remove('hidden');
+            startConfetti();
+            coachSpeak("Herzlichen Glückwunsch! Du hast das Training beendet. Bewerte jetzt dein Befinden.");
+        }
+
+        function selectFeeling(feeling) {
+            state.activeWorkout.feeling = feeling;
+            const buttons = document.querySelectorAll('.feeling-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('border-lime-500', 'text-lime-400');
+                btn.classList.add('border-zinc-800', 'text-zinc-300');
+            });
+
+            event.target.classList.remove('border-zinc-800', 'text-zinc-300');
+            event.target.classList.add('border-lime-500', 'text-lime-400');
+        }
+
+        function saveAndCloseWorkout() {
+            const dateStr = new Date().toLocaleDateString('de-DE');
+            let duration = 15;
+            let details = '';
+
+            const completedType = state.activeWorkout.type;
+            const expectedType = weeklyWorkouts[state.currentWeek][state.currentSession - 1];
+
+            if (completedType === 'A') {
+                details = `Zirkeltraining R${state.activeWorkout.round}/3 mit 12 kg abgeschlossen.`;
+            } else {
+                details = `${state.workoutBMode === 'emom' ? 'EMOM' : 'Intervall'} Minute ${state.emom.currentMinute}/14 geschafft.`;
+                duration = state.emom.currentMinute;
+            }
+
+            const newLog = {
+                date: dateStr,
+                type: `Workout ${completedType}`,
+                feeling: state.activeWorkout.feeling,
+                duration: duration,
+                details: details
+            };
+
+            state.history.unshift(newLog);
+
+            if (completedType === expectedType) {
+                if (state.currentSession < 3) {
+                    state.currentSession++;
+                } else {
+                    state.currentSession = 1;
+                    state.currentWeek = state.currentWeek === 1 ? 2 : 1;
+                    setTimeout(() => {
+                        showNotification("Woche komplett abgeschlossen! Neue Woche freigeschaltet. 🚀");
+                    }, 1000);
+                }
+            }
+
+            state.activeWorkout = null;
+            saveState();
+
+            document.getElementById('modal-finish').classList.add('hidden');
+            document.getElementById('workout-overlay').classList.add('hidden');
+
+            switchTab('history');
+            showNotification("Erfolgreich gespeichert! 🏆");
+            coachSpeak("Hervorragend gemacht. Dein Training wurde im Verlauf gespeichert!");
+        }
+
+        function updateRestTimerButtons() {
+            [60, 90, 120].forEach(sec => {
+                const btn = document.getElementById(`btn-rest-${sec}`);
+                if (btn) {
+                    if (state.customRestTime === sec) {
+                        btn.className = "px-2.5 py-1 text-xs rounded font-bold border border-lime-500/50 text-lime-400 bg-zinc-900 transition-all";
+                    } else {
+                        btn.className = "px-2.5 py-1 text-xs rounded font-bold border border-zinc-800 text-zinc-400 bg-zinc-900 transition-all";
+                    }
+                }
+            });
+        }
+
+        function setCustomRest(sec) {
+            state.customRestTime = sec;
+            saveState();
+            updateRestTimerButtons();
+            coachSpeak("Pausenzeit auf " + sec + " Sekunden gesetzt.");
+        }
+
+        // ===== Tab-Navigation =====
+        function switchTab(tab) {
+            ['dashboard', 'history', 'ai-coach', 'guide'].forEach(t => {
+                const section = document.getElementById('tab-' + t);
+                const nav = document.getElementById('nav-' + t);
+                if (section) section.classList.toggle('hidden', t !== tab);
+                if (nav) {
+                    if (t === tab) {
+                        nav.classList.add('text-lime-400', 'font-medium');
+                        nav.classList.remove('text-zinc-500');
+                    } else {
+                        nav.classList.remove('text-lime-400', 'font-medium');
+                        nav.classList.add('text-zinc-500');
+                    }
+                }
+            });
+            if (tab === 'history') renderHistory();
+        }
+
+        // ===== Verlauf rendern =====
+        function renderHistory() {
+            const completedEl = document.getElementById('stat-completed-workouts');
+            const minutesEl = document.getElementById('stat-total-minutes');
+            const listEl = document.getElementById('history-list-container');
+            const chartEl = document.getElementById('chart-bars-container');
+            if (!completedEl) return;
+
+            const hist = state.history || [];
+            completedEl.innerText = hist.length;
+            minutesEl.innerText = hist.reduce((sum, h) => sum + (Number(h.duration) || 0), 0);
+
+            const feelingEmoji = { leicht: '😊', perfekt: '💪', schwer: '🥵' };
+
+            listEl.innerHTML = hist.length ? '' : `<p class="text-xs text-zinc-500 text-center py-6">Noch keine Einheiten. Leg los! 🚀</p>`;
+            hist.forEach(h => {
+                listEl.innerHTML += `
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 flex items-center justify-between">
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-sm font-black text-white">${h.type}</span>
+                                <span class="text-base">${feelingEmoji[h.feeling] || ''}</span>
+                            </div>
+                            <p class="text-[10px] text-zinc-500 mt-0.5">${h.date} • ${h.details || ''}</p>
+                        </div>
+                        <span class="text-xs font-bold text-lime-400 shrink-0">${h.duration} min</span>
+                    </div>
+                `;
+            });
+
+            // Mini-Balkendiagramm (älteste → neueste, max 8)
+            const recent = hist.slice(0, 8).reverse();
+            const maxDur = Math.max(15, ...recent.map(h => Number(h.duration) || 0));
+            chartEl.innerHTML = recent.length ? '' : `<p class="text-[10px] text-zinc-600 m-auto">Noch keine Daten</p>`;
+            recent.forEach(h => {
+                const pct = Math.round(((Number(h.duration) || 0) / maxDur) * 100);
+                chartEl.innerHTML += `
+                    <div class="flex flex-col items-center justify-end h-full flex-1 space-y-1">
+                        <div class="w-4 bg-lime-400 rounded-t" style="height:${Math.max(8, pct)}%"></div>
+                        <span class="text-[8px] text-zinc-500">${(h.type || '').replace('Workout ', '')}</span>
+                    </div>
+                `;
+            });
+        }
+
+        function clearHistory() {
+            if (!confirm("Wirklich den gesamten Verlauf löschen? Das kann nicht rückgängig gemacht werden.")) return;
+            state.history = [];
+            saveState();
+            renderHistory();
+            showNotification("Verlauf geleert.");
+        }
+
+        // ===== Workout-Vorschau-Modal =====
+        function openPreviewModal(type) {
+            const details = workoutDetails[type];
+            document.getElementById('preview-tag').innerText = details.tag;
+            document.getElementById('preview-title').innerText = `Workout ${type} Vorschau`;
+            document.getElementById('preview-meta').innerText = type === 'A'
+                ? 'Dauer: ca. 15 Minuten • 3 Runden'
+                : 'Dauer: 14 Minuten • EMOM / Intervall';
+
+            const list = document.getElementById('preview-exercise-list');
+            list.innerHTML = '';
+            details.exercises.forEach(ex => {
+                list.innerHTML += `
+                    <div class="flex items-start space-x-2 text-xs">
+                        <span class="text-lime-500 mt-0.5"><i class="fa-solid fa-dumbbell"></i></span>
+                        <div>
+                            <strong class="text-zinc-100 block font-bold">${ex.name}</strong>
+                            <span class="text-[10px] text-zinc-400">${ex.desc}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            const startBtn = document.getElementById('btn-preview-start');
+            startBtn.onclick = () => { closePreviewModal(); startWorkout(type); };
+
+            document.getElementById('modal-preview').classList.remove('hidden');
+        }
+
+        function closePreviewModal() {
+            document.getElementById('modal-preview').classList.add('hidden');
+        }
+
+        // ===== Sprach-Coach (Text-to-Speech) =====
+        function toggleVoiceCoach() {
+            state.voiceCoach = !state.voiceCoach;
+            saveState();
+            updateVoiceIndicator();
+            showNotification(state.voiceCoach ? "Sprach-Coach an 🔊" : "Sprach-Coach stumm 🔇");
+            if (state.voiceCoach) coachSpeak("Sprach-Coach aktiviert.");
+        }
+
+        function updateVoiceIndicator() {
+            const icon = document.getElementById('icon-voice');
+            if (icon) icon.className = state.voiceCoach ? "fa-solid fa-volume-high" : "fa-solid fa-volume-xmark";
+        }
+
+        function coachSpeak(text) {
+            if (!state.voiceCoach) return;
+            try {
+                if (!('speechSynthesis' in window)) return;
+                const utter = new SpeechSynthesisUtterance(String(text));
+                utter.lang = 'de-DE';
+                utter.rate = 1.05;
+                utter.pitch = 1.0;
+                window.speechSynthesis.cancel();
+                window.speechSynthesis.speak(utter);
+            } catch (err) {
+                console.warn("TTS nicht verfügbar:", err);
+            }
+        }
+
+        // ===== Audio-Beep (Web Audio, mobil-sicher) =====
+        let audioCtx = null;
+        function playAlertBeep(freq = 600, duration = 0.15) {
+            try {
+                if (!audioCtx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (!AC) return;
+                    audioCtx = new AC();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (err) {
+                console.warn("Beep nicht verfügbar:", err);
+            }
+        }
+
+        // ===== Toast =====
+        let toastTimeout = null;
+        function showNotification(message) {
+            const toast = document.getElementById('toast');
+            const msg = document.getElementById('toast-message');
+            if (!toast || !msg) return;
+            msg.innerText = message;
+            toast.classList.remove('translate-y-[-100px]', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-[-100px]', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 2600);
+        }
+
+        // ===== Force-Update: SW aktualisieren + Caches leeren + neu laden =====
+        async function forceAppUpdate() {
+            showNotification("Suche nach Updates & leere Cache... 🔄");
+            coachSpeak("Aktualisiere die App.");
+            try {
+                if ('serviceWorker' in navigator) {
+                    const reg = await navigator.serviceWorker.getRegistration();
+                    if (reg) {
+                        if (reg.waiting) reg.waiting.postMessage('skipWaiting');
+                        await reg.update();
+                    }
+                }
+                if ('caches' in window) {
+                    const names = await caches.keys();
+                    await Promise.all(names.map((n) => caches.delete(n)));
+                }
+            } catch (e) {
+                console.warn("Update-Fehler:", e);
+            }
+            setTimeout(() => window.location.reload(), 800);
+        }
+
+        window.onload = function() {
+            loadState();
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('sw.js').catch((e) => console.warn('SW-Registrierung fehlgeschlagen', e));
+            }
+        }
+    </script>
+</body>
+</html>
